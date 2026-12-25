@@ -74,6 +74,81 @@ function CategorySection ({name, cards, onEdit, onDelete, query}) {
   )
 }
 
+const COLUMNS = ["category", "prompt", "answer", "level"]
+
+const csvCell = (value) => {
+  const text = String(value ?? "")
+  return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text
+}
+// Tabs and line breaks would break the row structure of a TSV
+const tsvCell = (value) => String(value ?? "").replace(/\t/g, "    ").replace(/\r?\n/g, "\\n")
+
+const FORMATS = {
+  json: {
+    mime: "application/json",
+    serialize: (rows) => JSON.stringify(rows, null, 2),
+  },
+  csv: {
+    mime: "text/csv",
+    // BOM so Excel detects UTF-8
+    serialize: (rows) => "\uFEFF" + [COLUMNS, ...rows.map(row => COLUMNS.map(col => row[col]))]
+      .map(line => line.map(csvCell).join(",")).join("\r\n"),
+  },
+  tsv: {
+    mime: "text/tab-separated-values",
+    serialize: (rows) => [COLUMNS, ...rows.map(row => COLUMNS.map(col => row[col]))]
+      .map(line => line.map(tsvCell).join("\t")).join("\n"),
+  },
+}
+
+function DownloadSection ({categories}) {
+  const [selected, setSelected] = useState("all")
+  const [format, setFormat] = useState("csv")
+
+  const handleDownload = () => {
+    const chosen = selected === "all"
+      ? categories
+      : categories.filter(category => String(category.id ?? category.name) === selected)
+    const rows = chosen.flatMap(category => category.cards.map(card => ({
+      category: category.name,
+      prompt: card.prompt,
+      answer: card.answer,
+      level: card.level,
+    })))
+    const {mime, serialize} = FORMATS[format]
+    const url = URL.createObjectURL(new Blob([serialize(rows)], {type: `${mime};charset=utf-8`}))
+    const link = document.createElement("a")
+    link.href = url
+    const baseName = selected === "all" ? "all-categories" : (chosen[0]?.name ?? "cards")
+    const now = new Date()
+    const pad = (n) => String(n).padStart(2, "0")
+    const date = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
+    link.download = `${date}_apprendio_${baseName.replace(/[^\w\-]+/g, "_")}.${format}`
+    document.body.appendChild(link)
+    link.click()
+    link.remove()
+    URL.revokeObjectURL(url)
+  }
+
+  return (
+    <section>
+      <label>Download cards: </label>
+      <select value={selected} onChange={event => setSelected(event.target.value)} aria-label="Category">
+        <option value="all">All categories</option>
+        {categories.map(category => (
+          <option key={category.id ?? category.name} value={String(category.id ?? category.name)}>{category.name}</option>
+        ))}
+      </select>
+      <select value={format} onChange={event => setFormat(event.target.value)} aria-label="Format">
+        <option value="csv">.csv</option>
+        <option value="tsv">.tsv</option>
+        <option value="json">.json</option>
+      </select>
+      <button onClick={handleDownload}>⬇ Download</button>
+    </section>
+  )
+}
+
 export default function Lookup() {
   const navigate = useNavigate()
   const [data, setData] = useState(null)
@@ -114,6 +189,7 @@ export default function Lookup() {
     <section>
       <Searchbar handleInput={handleInput}/>
     </section>
+    <DownloadSection categories={data} />
     {data.map(category => <CategorySection key={category.id ?? category.name}
         name={category.name}
         cards={category.cards}
