@@ -1,0 +1,9 @@
+{
+  "name": "Apprendio",
+  "short_name": "Apprendio",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#1a4063",
+  "theme_color": "#1a4063",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
