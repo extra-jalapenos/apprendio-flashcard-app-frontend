@@ -1,61 +1,51 @@
 import { useEffect, useState } from "react"
-import { maxLevel } from "../../helpers/constants"
 import { makeHeaders } from "../../helpers/auth"
 import Loading from "../loadingScreen/Loading"
 import "./style.css"
 
-const renderResult = (resultObj) => {
-  const total = Object.values(resultObj).reduce((accumulator, currentValue) => accumulator + currentValue.length, 0)
-  const averageLevel = () => {
-    let productSum = 0
-    const keys = Object.keys(resultObj)
-    for (let i = 0; i < keys.length; i++) {
-      const key = keys[i]
-      if (typeof Number(key) == "number") {
-        productSum += Number(key) * resultObj[key].length
-      }
-    }
-    return productSum / total
-  }
-
-  return (
-    <div className="list center">
-      <div className="list-header threeColumns">
-        <p>Level</p>
-        <p>Cards</p>
-        <p>Percent</p>
+const renderResult = ({ total, averageLevel, levels }) => (
+  <div className="list center">
+    <div className="list-header threeColumns">
+      <p>Level</p>
+      <p>Cards</p>
+      <p>Percent</p>
+    </div>
+    {levels.map(({ level, count, percent }) => (
+      <div key={level} className="list-entry threeColumns">
+        <p><b>Level {level}</b></p>
+        <p>{count}</p>
+        <p>{percent.toFixed(0) + "%"}</p>
       </div>
-      {Object.keys(resultObj).map((name, index) => {
-      return (<div key={index} className="list-entry threeColumns">
-        <p><b>Level {name}</b></p>
-        <p>{resultObj[name].length || Number(resultObj[name])}</p>
-        <p>{((resultObj[name].length || resultObj[name]) / total * 100).toFixed(0) + "%"}</p>
-        </div>
-      )})}
-      <div className="list-header">
-        <p>Total: {Math.abs(total) != 1 ? total + " cards" : total + " card"}</p>
-        <p>Average Level: {averageLevel().toFixed(0)}</p>
-      </div>
-      </div>
-    )
-}
+    ))}
+    <div className="list-header">
+      <p>Total: {total !== 1 ? total + " cards" : total + " card"}</p>
+      <p>Average Level: {averageLevel.toFixed(0)}</p>
+    </div>
+  </div>
+)
 
 export default function Analytics () {
-  const [cards, setCards] = useState()
+  const [analytics, setAnalytics] = useState()
+
+  const [failed, setFailed] = useState(false)
 
   const getData = () => {
     const get = async () => {
+      setFailed(false)
       try {
         const options = {
           headers: makeHeaders()
         }
-        const response = await fetch("/api/users/me/cards", options)
+        const response = await fetch("/api/users/me/cards/analytics", options)
         if (response.status === 200) {
           const data = await response.json()
-          setCards(data.cards)
+          setAnalytics(data.analytics)
+        } else {
+          setFailed(true)
         }
       } catch (error) {
         console.log(error, "something went wrong during request")
+        setFailed(true)
       }
     }
     get()
@@ -63,30 +53,20 @@ export default function Analytics () {
 
   useEffect(getData, [])
 
-  const analyze = () => {
-    const result = {}
-    const filterForLevel = (level) => cards.filter(card => card.level === level)
+  if (failed) return (
+    <div className="center">
+      <p>Couldn&apos;t load your analytics.</p>
+      <button onClick={getData}>Try again</button>
+    </div>
+  )
 
-    for (let i = 0; i <= maxLevel; i++) {
-      const cardsOnLevel = filterForLevel(i)
-      result[String(i)] = cardsOnLevel
-    }
-    return result
-  }
+  if (!analytics) return <Loading message={"Loading cards…"}/>
 
-  if (!cards) return <Loading message={"Loading cards…"}/>
-
-  if (cards.length === null) return (
+  if (analytics.total === 0) return (
     <div className="center">
       You haven&apos;t created any cards yet.
     </div>
   )
 
-  const analyzedArr = analyze()
-
-  return (
-    <>
-      {renderResult(analyzedArr)}
-    </>
-  )
+  return renderResult(analytics)
 }
