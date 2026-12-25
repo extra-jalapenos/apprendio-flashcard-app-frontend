@@ -52,11 +52,11 @@
   height: 100dvh;
   width: 100%;
   min-width: 0;
-  max-width: 1000px;
   box-sizing: border-box;
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   display: grid;
-  grid-template-areas: "header" "main" "footer";
+  grid-template-areas: "header header header" ". main ." ". footer .";
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1000px) minmax(0, 1fr);
   grid-template-rows: min-content 1fr min-content;
 }
 
@@ -89,8 +89,7 @@ a:hover {
 
 body {
   margin: 0;
-  display: grid;
-  place-content: center;
+  overflow-x: hidden;
 }
 
 main {
