@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { makeHeaders } from "../../helpers/auth"
+import { api } from "../../api/api"
 import Loading from "../loadingScreen/Loading"
 import "./style.css"
 
@@ -33,15 +33,11 @@ export default function Analytics () {
     const get = async () => {
       setFailed(false)
       try {
-        const options = {
-          headers: makeHeaders()
-        }
-        const response = await fetch("/api/users/me/cards/analytics", options)
-        if (response.status === 200) {
-          const data = await response.json()
-          setAnalytics(data.analytics)
-        } else {
+        const data = await api.getCardAnalytics()
+        if (data instanceof Error || !data?.analytics) {
           setFailed(true)
+        } else {
+          setAnalytics(data.analytics)
         }
       } catch (error) {
         console.log(error, "something went wrong during request")

@@ -111,6 +111,10 @@ class APIClient  {
 	async getStatistics () {
 		return await this.call("GET", "/users/me/statistics")
 	}
+
+	async getCardAnalytics () {
+		return await this.call("GET", "/users/me/cards/analytics")
+	}
 }
 
 const { VITE_API_URL } = import.meta.env
