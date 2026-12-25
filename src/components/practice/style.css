@@ -24,3 +24,21 @@
     display: none;
   }
 }
+
+@media screen and (max-width: 700px) {
+  .buttoncontainer {
+    position: sticky;
+    bottom: 0;
+    justify-content: stretch;
+    grid-auto-columns: 1fr;
+    gap: 0.75em;
+    padding: 0.5em 0;
+    margin: 0 0.5em;
+    backdrop-filter: blur(8px);
+  }
+
+  .buttoncontainer > .circlebutton {
+    justify-self: center;
+    margin: 0;
+  }
+}

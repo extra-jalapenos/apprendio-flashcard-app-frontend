@@ -49,13 +49,14 @@
 
 #root {
   height: 100vh;
-  width: 100vw;
-  min-width: fit-content;
+  height: 100dvh;
+  width: 100%;
+  min-width: 0;
   max-width: 1000px;
+  box-sizing: border-box;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   display: grid;
-  grid-template-areas: "header"
-  "main"
-  "footer";
+  grid-template-areas: "header" "main" "footer";
   grid-template-rows: min-content 1fr min-content;
 }
 
@@ -93,10 +94,10 @@ body {
 }
 
 main {
-  grid-area: "main";
+  grid-area: main;
   align-items: center;
   scrollbar-width: none;
-  overflow-x: none;
+  overflow-x: hidden;
   overflow-y: scroll;
   margin: 0 0.5rem;
 }
@@ -162,8 +163,10 @@ input, button, .circlebutton, select {
   box-sizing: border-box;
   padding: 0.2em;
   margin: 1rem;
-  height: 40px;
-  width: 40px;
+  height: 44px;
+  width: 44px;
+  min-height: 44px;
+  min-width: 44px;
   border-radius: 100%;
   display: grid;
   align-self: start;
@@ -187,10 +190,31 @@ input, button, .circlebutton, select {
   transition: opacity 250ms ease-in-out;
 }
 
-.delete:hover, .edit:hover {
-  opacity: 1;
-  transition: opacity 500ms ease-in-out;
-  cursor: pointer;
+@media (hover: none) {
+  .delete, .edit {
+    opacity: 1;
+  }
+}
+
+@media (hover: hover) {
+  .delete:hover, .edit:hover {
+    opacity: 1;
+    transition: opacity 500ms ease-in-out;
+    cursor: pointer;
+  }
+}
+
+:focus-visible {
+  outline: 2px solid var(--links);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition: none !important;
+    scroll-behavior: auto !important;
+    animation: none !important;
+  }
 }
 
 .card, textarea  {
@@ -222,6 +246,10 @@ input {
 
 .searchbar {
   width: 50%;
+}
+
+input, select, textarea {
+  font-size: max(16px, 1rem);
 }
 
 .searchbar::placeholder {
@@ -271,8 +299,38 @@ textarea {
 }
 
 @media screen and (max-width: 700px) {
+  :root {
+    font-size: medium;
+  }
+
   .twoColumns {
       grid-template-columns: 1fr;
+  }
+
+  button, input, select {
+    margin: 0.5em;
+    min-height: 44px;
+    box-sizing: border-box;
+  }
+
+  .searchbar {
+    width: 100%;
+  }
+
+  .reviewEntry {
+    grid-template-columns: 1fr;
+  }
+
+  .reviewData {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .fourColumns {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  main {
+    margin: 0 0.25rem;
   }
 
   h1, h2, h3, h4 {
@@ -290,12 +348,6 @@ textarea {
 
 @media screen and (max-height: 700px) {
   .card, textarea {
-    min-height: 8em;
-  }
-}
-
-@media screen and (max-height: 675px) {
-  .card, textarea {
-    min-height: 7em;
+    min-height: 6em;
   }
 }

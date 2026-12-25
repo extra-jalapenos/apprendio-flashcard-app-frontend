@@ -1,5 +1,5 @@
 header {
-  grid-area: "header";
+  grid-area: header;
   padding: 0.5rem;
 }
 
@@ -20,6 +20,19 @@ nav button, label, nav h1 {
   margin: 0.25rem 0.5rem;
 }
 
-@media screen and (max-width: 600px) {
+nav button {
+  max-width: 40vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 
+@media screen and (max-width: 600px) {
+  header {
+    padding: 0.25rem;
+  }
+
+  nav button, label, nav h1 {
+    padding: 0.5rem 0.6rem;
+    margin: 0.15rem 0.25rem;
+  }
 }
