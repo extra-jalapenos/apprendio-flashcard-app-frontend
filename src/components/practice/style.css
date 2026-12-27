@@ -29,11 +29,11 @@
   .buttoncontainer {
     position: sticky;
     bottom: 0;
-    justify-content: stretch;
-    grid-auto-columns: 1fr;
+    justify-content: end;
+    grid-auto-columns: auto;
     gap: 0.75em;
     padding: 0.5em 0;
-    margin: 0 0.5em;
+    margin: 0 1rem;
   }
 
   .buttoncontainer > .circlebutton {
