@@ -1,6 +1,7 @@
-export default function InputField ({handleEntry, placeholder}) {
-  // hints are stored as "clue | example sentence": show the example on its own line
-  const text = placeholder ? "Clue: " + placeholder.replace(/\s*\|\s*/, "\n") : "Type your answer here…"
+export default function InputField ({handleEntry, placeholder, exampleHidden}) {
+  // clue (hint) first, then the example sentence with the answer hidden on its own line
+  const clue = placeholder ? "Clue: " + placeholder : ""
+  const text = [clue, exampleHidden].filter(Boolean).join("\n") || "Type your answer here…"
   return (
     <textarea onChange={handleEntry} placeholder={text}>
     </textarea>
