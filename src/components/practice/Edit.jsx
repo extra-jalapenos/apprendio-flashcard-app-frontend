@@ -68,7 +68,7 @@ export default function EditCard () {
         <textarea type="text" name="answer" onFocus={() => setActiveField("answer")} value={form.answer} onChange={handleInput} onKeyDown={suggestOnCtrlEnter(() => setSuggestTrigger(n => n + 1))}  required />
 
         <label>Suggestions</label>
-        <SuggestionButton activeField={activeField} origin={languages.origin} target={languages.target} word={form.prompt} answer={form.answer} onPickPrompt={(prompt) => { setForm({ ...form, prompt }); setSaveButtonText("Save") }} trigger={suggestTrigger} onPick={(answer) => { setForm({ ...form, answer }); setSaveButtonText("Save") }} />
+        <SuggestionButton activeField={activeField} origin={languages.origin} target={languages.target} word={form.prompt} answer={form.answer} trigger={suggestTrigger} onPick={(fields) => { setForm({ ...form, ...fields }); setSaveButtonText("Save") }} />
 
         <label>Hint or context</label>
         <textarea type="text" name="hint" value={form.hint} onChange={handleInput} />

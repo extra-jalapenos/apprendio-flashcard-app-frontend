@@ -38,7 +38,7 @@ export function LanguageToggle ({ language, onSwitch, title }) {
   return <button type="button" className="langtoggle" onClick={onSwitch} title={title}>{language.toUpperCase()}</button>
 }
 
-export default function SuggestionButton ({ word, answer = "", origin, target, activeField = null, onPick, onPickPrompt, trigger = 0 }) {
+export default function SuggestionButton ({ word, answer = "", origin, target, activeField = null, onPick, trigger = 0 }) {
   const [suggestions, setSuggestions] = useState([])
   const [loading, setLoading] = useState(false)
   const [message, setMessage] = useState("")
@@ -103,9 +103,21 @@ export default function SuggestionButton ({ word, answer = "", origin, target, a
       {message && <div>{message}</div>}
       {suggestions.length > 0 && (
         <div className="suggestionlist">
-          {suggestions.map(({ source, target: translation }, index) => (
-            <button type="button" key={index} title={source} onClick={() => (reverse ? onPickPrompt : onPick)(translation)}>{translation}</button>
-          ))}
+          <div className="suggestionheader">
+            <span>{origin.toUpperCase()}</span>
+            <span>{target.toUpperCase()}</span>
+          </div>
+          {suggestions.map(({ source, target: translation }, index) => {
+            // the response is in search direction: a reverse search starts from the answer language
+            const prompt = reverse ? translation : source
+            const answer = reverse ? source : translation
+            return (
+              <div className="suggestionrow" key={index}>
+                <button type="button" onClick={() => onPick({ prompt })} title="Use as prompt">{prompt}</button>
+                <button type="button" onClick={() => onPick({ answer })} title="Use as answer">{answer}</button>
+              </div>
+            )
+          })}
         </div>
       )}
     </div>

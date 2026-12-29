@@ -29,15 +29,28 @@ label {
 }
 
 .suggestionlist {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: start;
-  gap: 0.3em;
+  display: grid;
+  gap: 0.2em;
   margin-top: 0.5em;
 }
 
-.suggestionlist > button {
+.suggestionheader, .suggestionrow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1em;
+  text-align: left;
+}
+
+.suggestionheader {
+  padding: 0 0.5em;
+  font-size: 0.8em;
+  opacity: 0.7;
+}
+
+.suggestionrow > button {
   margin: 0;
+  padding: 0.25em 0.5em;
+  text-align: left;
 }
 
 .suggestionhint {
