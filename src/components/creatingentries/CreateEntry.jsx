@@ -2,12 +2,16 @@ import { useEffect, useState } from "react"
 import { entryBlueprint } from "../../helpers/constants.js"
 import { useNavigate } from "react-router"
 import Loading from "../loadingScreen/Loading.jsx"
+import SuggestionButton, { suggestOnCtrlEnter, useLanguages, LanguageToggle } from "../SuggestionButton.jsx"
 import "./style.css"
 import { api } from "../../api/api.js"
 
 export default function CreateEntry() {
   const [categories, setCategories] = useState(null)
   const [createdCards, setCreatedCards] = useState(null)
+  const languages = useLanguages()
+  const [activeField, setActiveField] = useState(null)
+  const [suggestTrigger, setSuggestTrigger] = useState(0)
 
   const navigate = useNavigate()
 
@@ -73,11 +77,20 @@ export default function CreateEntry() {
           {categories.map((category, index) => <option key={index} value={category.id}>{category.name}</option>)}
         </select>
 
-        <label>Prompt</label>
-        <textarea type="text" name="prompt" value={form.prompt} onChange={handleInput} required />
+        <div className="labelwithtoggle">
+          <LanguageToggle language={languages.origin} onSwitch={languages.switchOrigin} title="Switch the language of the prompt" />
+          <label>Prompt</label>
+        </div>
+        <textarea type="text" name="prompt" onFocus={() => setActiveField("prompt")} value={form.prompt} onChange={handleInput} onKeyDown={suggestOnCtrlEnter(() => setSuggestTrigger(n => n + 1))} required />
 
-        <label>Answer</label>
-        <textarea type="text" name="answer" value={form.answer} onChange={handleInput}  required />
+        <div className="labelwithtoggle">
+          <LanguageToggle language={languages.target} onSwitch={languages.switchTarget} title="Switch the language of the answer" />
+          <label>Answer</label>
+        </div>
+        <textarea type="text" name="answer" onFocus={() => setActiveField("answer")} value={form.answer} onChange={handleInput} onKeyDown={suggestOnCtrlEnter(() => setSuggestTrigger(n => n + 1))}  required />
+
+        <label>Suggestions</label>
+        <SuggestionButton activeField={activeField} origin={languages.origin} target={languages.target} word={form.prompt} answer={form.answer} onPickPrompt={(prompt) => setForm({ ...form, prompt })} trigger={suggestTrigger} onPick={(answer) => setForm({ ...form, answer })} />
 
         <label>Hint or context</label>
         <textarea type="text" name="hint" value={form.hint} onChange={handleInput} />

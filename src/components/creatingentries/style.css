@@ -27,3 +27,49 @@ label {
     min-height: 5em;
   }
 }
+
+.suggestionlist {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: start;
+  gap: 0.3em;
+  margin-top: 0.5em;
+}
+
+.suggestionlist > button {
+  margin: 0;
+}
+
+.suggestionhint {
+  opacity: 0.7;
+  white-space: nowrap;
+}
+
+.labelwithtoggle {
+  display: flex;
+  align-items: center;
+  justify-content: end;
+  gap: 0.5em;
+}
+
+.labelwithtoggle > label {
+  justify-self: auto;
+}
+
+.langtoggle {
+  margin: 0;
+  padding: 0.1em 0.5em;
+}
+
+@media screen and (max-width: 700px) {
+  .labelwithtoggle {
+    justify-content: start;
+  }
+}
+
+/* aria-disabled instead of disabled, so the title explaining the cause also shows in every browser */
+button.inactive {
+  opacity: 0.45;
+  filter: grayscale(1);
+  cursor: not-allowed;
+}

@@ -57,6 +57,11 @@ class APIClient  {
 		return await this.call("PUT", `/cards/${cardId}`, JSON.stringify({ cardId, prompt, answer, hint }))
 	}
 
+	async getTranslationSuggestions ({ word, from, to }) {
+		const query = new URLSearchParams({ word, from, to })
+		return await this.call("GET", `/translations?${query}`)
+	}
+
 	async changeCardStats ({ cardId, changeBy }) {
 		return await this.call("PATCH", `/cards/${cardId}?changeBy=${changeBy}`)
 	}
