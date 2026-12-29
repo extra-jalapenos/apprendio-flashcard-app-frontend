@@ -83,6 +83,12 @@ export default function SuggestionButton ({ word, answer = "", origin, target, a
     : !suggestsPrompt && !hasPrompt ? "Type a prompt first"
     : ""
   const canSuggest = !blockedReason
+  // Ctrl/Cmd+click appends the pick as a new line instead of overwriting the field
+  const pick = (field, value) => (event) => {
+    const current = field === "prompt" ? word : answer
+    const append = (event.ctrlKey || event.metaKey) && current.trim()
+    onPick({ [field]: append ? current.replace(/\s+$/, "") + "\n" + value : value })
+  }
   const suggest = () => { if (canSuggest) fetchSuggestions(suggestsPrompt) }
 
   // run a search whenever the parent bumps `trigger` (ignoring the initial render)
@@ -103,6 +109,7 @@ export default function SuggestionButton ({ word, answer = "", origin, target, a
       {message && <div>{message}</div>}
       {suggestions.length > 0 && (
         <div className="suggestionlist">
+          <small className="suggestionhint">Tip: Ctrl+click a suggestion to add it as a new line</small>
           <div className="suggestionheader">
             <span>{origin.toUpperCase()}</span>
             <span>{target.toUpperCase()}</span>
@@ -113,8 +120,8 @@ export default function SuggestionButton ({ word, answer = "", origin, target, a
             const answer = reverse ? source : translation
             return (
               <div className="suggestionrow" key={index}>
-                <button type="button" onClick={() => onPick({ prompt })} title="Use as prompt">{prompt}</button>
-                <button type="button" onClick={() => onPick({ answer })} title="Use as answer">{answer}</button>
+                <button type="button" onClick={pick("prompt", prompt)} title="Use as prompt (Ctrl+click adds it as a new line)">{prompt}</button>
+                <button type="button" onClick={pick("answer", answer)} title="Use as answer (Ctrl+click adds it as a new line)">{answer}</button>
               </div>
             )
           })}
